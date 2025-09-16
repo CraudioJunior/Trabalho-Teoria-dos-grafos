@@ -1,0 +1,153 @@
+//Claudio Strohaecker Júnior
+package Matriz;
+
+import java.util.*;
+
+public class Trabalho1 {
+
+    public static String tipoDoGrafo(int[][] matriz) {
+        int n = matriz.length;
+        boolean dirigido = false;
+        boolean laço = false;
+        boolean multigrafo = false;
+
+        for (int i = 0; i < n; i++) {
+            if (matriz[i][i] > 0) laço = true;
+            for (int j = 0; j < n; j++) {
+                if (matriz[i][j] > 1) multigrafo = true;
+            }
+        }
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (i != j && matriz[i][j] != matriz[j][i]) {
+                    dirigido = true;
+                    break;
+                }
+            }
+            if (dirigido) break;
+        }
+
+        int arestas = contarArestas(matriz, dirigido);
+        int maxArestas = dirigido ? n * (n - 1) : (n * (n - 1)) / 2;
+        boolean completo = (arestas == maxArestas);
+        boolean nulo = (arestas == 0);
+
+        StringBuilder tipo = new StringBuilder();
+        tipo.append("Classificação do grafo:\n");
+        tipo.append("- " + (dirigido ? "Dirigido\n" : "Não dirigido\n"));
+        tipo.append("- " + (multigrafo ? "Multigrafo\n" : "Simples\n"));
+        tipo.append("- " + (laço ? "Com laços\n" : "Sem laços\n"));
+        tipo.append("- " + (completo ? "Completo\n" : "Não completo\n"));
+        tipo.append("- " + (nulo ? "Nulo\n" : "Não nulo\n"));
+
+        return tipo.toString();
+    }
+
+    public static String arestasDoGrafo(int[][] matriz) {
+        int n = matriz.length;
+        boolean dirigido = false;
+
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                if (i != j && matriz[i][j] != matriz[j][i])
+                    dirigido = true;
+
+        int qtd = contarArestas(matriz, dirigido);
+        List<String> arestas = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            for (int j = (dirigido ? 0 : i); j < n; j++) {
+                if (matriz[i][j] > 0) {
+                    for (int k = 0; k < matriz[i][j]; k++) {
+                        arestas.add("(" + i + "," + j + ")");
+                    }
+                }
+            }
+        }
+
+        return "Quantidade de arestas: " + qtd + "\nArestas: " + arestas;
+    }
+
+    private static int contarArestas(int[][] matriz, boolean dirigido) {
+        int n = matriz.length;
+        int count = 0;
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                count += matriz[i][j];
+        return dirigido ? count : count / 2;
+    }
+
+    public static String grausDoVertice(int[][] matriz) {
+        int n = matriz.length;
+        boolean dirigido = false;
+
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                if (i != j && matriz[i][j] != matriz[j][i])
+                    dirigido = true;
+
+        StringBuilder sb = new StringBuilder("Graus dos vértices:\n");
+        List<Integer> sequenciaGraus = new ArrayList<>();
+
+        if (dirigido) {
+            for (int i = 0; i < n; i++) {
+                int grauEntrada = 0, grauSaida = 0;
+                for (int j = 0; j < n; j++) {
+                    grauSaida += matriz[i][j];
+                    grauEntrada += matriz[j][i];
+                }
+                sb.append("Vértice " + i + ": entrada=" + grauEntrada + ", saída=" + grauSaida + "\n");
+                sequenciaGraus.add(grauEntrada + grauSaida);
+            }
+        } else {
+            for (int i = 0; i < n; i++) {
+                int grau = 0;
+                for (int j = 0; j < n; j++)
+                    grau += matriz[i][j];
+                sb.append("Vértice " + i + ": grau=" + grau + "\n");
+                sequenciaGraus.add(grau);
+            }
+        }
+
+        sb.append("Sequência de graus: " + sequenciaGraus);
+        return sb.toString();
+    }
+
+    public static String buscaEmProfundidade(int[][] matriz) {
+        int n = matriz.length;
+        boolean[] visitado = new boolean[n];
+        List<Integer> ordem = new ArrayList<>();
+
+        for (int i = 0; i < n; i++)
+            if (!visitado[i])
+                dfs(i, matriz, visitado, ordem);
+
+        return "Ordem de exploração (DFS): " + ordem;
+    }
+
+    private static void dfs(int v, int[][] matriz, boolean[] visitado, List<Integer> ordem) {
+        visitado[v] = true;
+        ordem.add(v);
+
+        for (int i = 0; i < matriz.length; i++)
+            if (matriz[v][i] > 0 && !visitado[i])
+                dfs(i, matriz, visitado, ordem);
+    }
+
+    public static void main(String[] args) {
+
+        int[][] matriz = {
+            {0, 1, 1, 0},
+            {1, 0, 1, 1},
+            {1, 1, 0, 1},
+            {0, 1, 1, 0}
+        };
+
+        System.out.println("--- RESULTADOS ---");
+        System.out.println(tipoDoGrafo(matriz));
+        System.out.println(arestasDoGrafo(matriz));
+        System.out.println(grausDoVertice(matriz));
+        System.out.println(buscaEmProfundidade(matriz));
+    }
+}
